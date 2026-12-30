@@ -831,6 +831,14 @@ Object.assign(act,{
 const FEEL=[['Mal','😞'],['Normal','😐'],['Bien','🙂'],['Muy bien','🤩']];
 const feedbackBox=()=>`<div id="fbox" class="order"><b>¿Cómo fue tu experiencia de compra?</b><div class="fb">${FEEL.map(([t,i])=>`<button data-a="feedback" data-v="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}</div></div>`;
 addEventListener('storage',e=>{if(e.key===SKEY){sessionId=e.newValue;dlg.close();render()}});
+addEventListener('storage',e=>{
+  if(e.key!==TKEY||!e.newValue)return;
+  Object.assign(cfg,JSON.parse(e.newValue));
+  if(cfg.custom)buildCustom();
+  paint();
+});
+window.copyConfig=async()=>{const txt=JSON.stringify({cfg,ticker:db.ticker});try{await navigator.clipboard.writeText(txt);toast('Configuración copiada')}catch{prompt('Copia este JSON:',txt)}return txt};
+window.nuevaClaveHash=async(c='TU_CLAVE_NUEVA')=>{const h=await hashPass(c,PIN_SALT);console.log('Hash:',h);return h};
 
 paint();
 skeleton();
