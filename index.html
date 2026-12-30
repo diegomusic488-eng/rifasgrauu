@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0B0F19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RifasGrau">
+<link rel="manifest" href='data:application/manifest+json,{"name":"RifasGrau","display":"standalone","background_color":"%230B0F19","theme_color":"%230B0F19"}'>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RifasGrau</title>
+<meta name="claude:search" content="RifasGrau es una app de rifas digitales con estilo de boleto de colección. Se eligen números en una cuadrícula y se apartan, y un panel admin permite crear rifas, aprobar pagos y liberar números.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FAFAFA;--card:#fff;--ink:#111827;--mut:#6B7280;--ln:#E5E7EB;--or:#FF4D00;--gr:#059669;--sh:0 10px 30px -10px rgba(0,0,0,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg-main);color:var(--text-main);font:400 15px/1.5 'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;padding-bottom:140px}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.2}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--solid);z-index:10}
+header>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-block:10px}
+.logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{cursor:pointer;border:1px solid var(--ln);border-radius:12px;background:var(--solid);padding:0 15px;min-height:44px;font-weight:600;transition:transform .15s,box-shadow .15s,background .15s}
+button:active{transform:scale(.96)}button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:0 8px 20px -8px #0003}
+.on{background:var(--text-main);border-color:var(--text-main);color:var(--bg-main)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--bg-card);border:1px solid var(--ln);border-radius:22px;box-shadow:var(--sh)}
+.pad{padding:20px}
+.list{display:flex;gap:8px;overflow-x:auto;padding:16px 0}.list button{flex:none;border-radius:99px}
+.hero{overflow:hidden;display:grid}
+.photo{position:relative;min-height:240px;background:#1f2937}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#000b)}
+.photo span{position:absolute;z-index:1;left:16px;bottom:14px;color:#fff;font-weight:700}
+h1{font-size:clamp(24px,4.5vw,34px)}
+.badges{margin:12px 0;gap:6px}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;background:#ECFDF5;color:#047857}
+.pill.wait{background:#FEF3C7;color:#92400E}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:14px 0;color:var(--mut);font-size:12px}
+.count div{background:var(--soft);border-radius:12px;padding:8px 0}.count b{display:block;font-size:22px;color:var(--text-main)}
+.price{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gr)}
+.picker{margin-top:18px}
+.tools{margin-top:12px}.tools input{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}
+.grid button{padding:0;min-height:46px;box-shadow:0 2px 6px -2px #0002}
+.grid .sel{background:var(--accent);border-color:var(--accent);box-shadow:0 0 16px -2px var(--accent)}
+.grid .sold{background:var(--soft);border-color:var(--soft);color:#9CA3AF;text-decoration:line-through;box-shadow:none}
+.grid .spin,.grid .hit{outline:3px solid #2563EB}
+#dock{position:fixed;left:10px;right:10px;bottom:0;margin:0 auto 10px;max-width:640px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--ln);box-shadow:0 18px 40px -12px #0004;border-radius:22px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:8}
+#dock[hidden]{display:none}#dock div{min-width:0}#dock b{font-size:20px}#dock small{display:block;max-height:40px;overflow:auto;color:var(--mut)}#dock button{flex:none}
+.tabs{background:var(--soft);border-radius:16px;padding:4px;margin:16px 0;display:flex;gap:4px}
+.tabs button{flex:1;border:0;background:none;padding:0 6px}.tabs .on{background:var(--solid);color:var(--text-main);box-shadow:var(--sh)}
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.bento .card{display:flex;gap:14px;align-items:center;padding:18px;color:var(--mut)}.bento b{display:block;font-size:26px;color:var(--text-main)}
+.ico{width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}
+thead{display:none}tr,td{display:block}tr{border-top:1px solid var(--ln);padding:14px 0}td{padding:3px 0}
+.chip{min-height:34px;padding:0 10px;font-size:13px}
+label{display:block;font-weight:600;margin-top:12px}
+input,select{width:100%;min-height:46px;border:1px solid var(--ln);border-radius:12px;background:var(--solid);padding:8px 12px;font-size:16px}
+.samples button{padding:3px;width:calc(25% - 6px);height:64px}
+.samples img{width:100%;height:100%;object-fit:cover;border-radius:8px;background:#374151}
+.samples .on{background:var(--solid);border:2px solid var(--accent)}
+dialog{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100% - 24px));max-height:90%;margin:auto;color:var(--text-main);background:var(--solid);box-shadow:0 30px 60px -15px #0006}
+dialog::backdrop{background:#1118278c;backdrop-filter:blur(4px)}
+.order{padding:12px 0;border-top:1px solid var(--ln)}.paid{color:var(--gr);font-weight:700}
+.err{color:#B91C1C;font-weight:600;min-height:22px}
+.thumb{width:72px;height:52px;object-fit:cover;border-radius:10px;background:#374151}
+@media(min-width:760px){.hero{grid-template-columns:1.3fr 1fr}.grid{grid-template-columns:repeat(10,1fr)}thead{display:table-header-group}tr{display:table-row}td,th{display:table-cell;padding:12px 8px;vertical-align:top;text-align:left}th{color:var(--mut);font-size:13px;font-weight:600}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:var(--bg-main)}
+.card{position:relative}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:var(--glow,0);background:radial-gradient(220px at var(--mx,0) var(--my,0),var(--accent),transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glassy .card{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#fx>i{position:absolute;inset:-48px}
+#pat{background-image:var(--bg-pattern);background-size:var(--pat-size)}
+#orbs{background:var(--orbs)}
+#fx>#halo{inset:auto;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;opacity:0;transition:opacity .5s;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent)}
+.tabs button{line-height:1.2;font-size:13px}
+.bento[hidden]{display:none}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.themes button{padding:8px;text-align:left}.themes .sel{outline:3px solid var(--accent)}
+.mini{display:block;height:84px;border-radius:10px;padding:14px;margin-bottom:6px}
+.mini i{display:block;height:100%;border-radius:8px;position:relative;box-shadow:0 4px 10px #0003}
+.mini i:after{content:"";position:absolute;left:10px;bottom:10px;width:44px;height:12px;border-radius:6px;background:var(--a)}
+input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--accent)}
+.check{display:flex;gap:10px;align-items:center}
+#motion{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:7;font-size:12px;min-height:36px}
+#motion[hidden]{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--text-main);color:var(--bg-main);padding:12px 20px;border-radius:99px;font-weight:700;z-index:20;width:max-content;max-width:90%}
+#toast:empty{display:none}
+.load{position:relative;color:transparent!important}.load:after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:3px solid var(--text-main);border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sk{height:46px;border-radius:12px;background:linear-gradient(90deg,var(--soft) 30%,var(--ln) 50%,var(--soft) 70%) 0 0/300% 100%;animation:sh .9s linear infinite}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+.grid .res{background:#FEF3C7;color:#92400E;border-color:#FDE68A;box-shadow:none}
+.banner{margin-bottom:14px;border:2px solid var(--accent);text-align:center}
+.themes button{font-size:13px;line-height:1.3;padding-bottom:10px}
+.hero,.picker{margin-bottom:14px}
+.duo{display:grid;gap:14px;margin-top:14px;align-items:start}.duo>*{min-width:0}
+.poster{overflow:hidden}.poster .photo{aspect-ratio:4/5;max-height:520px;width:100%}
+#live{top:12px;bottom:auto;right:12px;background:#000b;border-radius:99px;padding:6px 12px;font-size:12px}#live[hidden]{display:none}
+.split{justify-content:space-between;margin-top:8px}.buy .tabs{margin:12px 0}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.packs button{position:relative;padding:14px 4px 10px;line-height:1.25}.packs b{display:block;font-size:30px}.packs small{display:block;margin-top:6px;color:var(--mut)}
+.packs .sel{border:2px solid var(--accent)}
+.packs em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--on-accent);font:800 10px/1 sans-serif;padding:4px 8px;border-radius:9px}
+.stepper{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0;font-size:26px}.stepper button{width:48px;font-size:22px}
+.cta{width:100%;min-height:56px;margin-top:6px;background:#FF6A00;border:0;color:#111;font-weight:800;font-size:17px}
+button:disabled{opacity:.55}.grid .sold,.grid .res{opacity:1}
+.ribbon{display:flex;gap:8px;overflow-x:auto;padding:16px 0}.ribbon span{flex:none;border:1px solid var(--ln);background:var(--solid);border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px}
+.rank{display:flex;gap:12px;padding:10px 12px;border-top:1px solid var(--ln)}.rank span{flex:1}
+.gold,.goldbtn{background:linear-gradient(135deg,#FDE68A,#D9A520);color:#221800;border:0;border-radius:12px}.rank.gold{margin:10px 0;padding:18px 12px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.rail button{position:relative;flex:0 0 210px;scroll-snap-align:start;padding:0 0 10px;overflow:hidden;background:var(--solid)}
+.rail img{width:100%;height:140px;object-fit:cover;display:block}.rail b,.rail small{display:block;padding:4px 10px 0}
+.rail em{position:absolute;top:54px;left:0;right:0;background:#000c;color:#fff;font-weight:800;font-style:normal;padding:4px}
+.hbtns{gap:5px;flex-wrap:nowrap}.hbtns button{padding:0 10px;font-size:13px}
+#vip{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:7;padding:10px 12px;background:var(--solid)}#vip[hidden]{display:none}#vip button{min-height:34px;font-size:12px}
+#motion{right:auto;left:10px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+.tabs{overflow-x:auto}.rule{padding:10px 12px;margin-top:8px;font-size:13px}
+.preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.preview[hidden]{display:none}
+@media(min-width:760px){.duo{grid-template-columns:1fr 1.15fr}.buy .grid{grid-template-columns:repeat(5,1fr)}}
+#help{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:7;border-radius:99px}
+.wa{display:block;text-align:center;line-height:56px;border-radius:12px;background:#10B981;text-decoration:none}
+.bar i{background:#10B981;transition:width .8s}dialog{border:1px solid var(--ln)}summary{cursor:pointer}textarea{font-size:12px}#gbox[hidden]{display:none}
+.few button:not(:disabled):after{content:"¡Últimos!";display:block;font-size:8px;line-height:1}
+</style>
+</head>
+<body>
+<div id="fx" aria-hidden="true"><i id="pat"></i><i id="orbs"></i><i id="halo"></i></div>
+<button id="motion" hidden>Activar movimiento 3D</button>
+<div id="toast" role="status"></div>
+<dialog id="terms"></dialog>
+<button id="help" class="pri" data-a="help">Soporte</button>
+<aside id="vip" class="card" hidden><b>Alertas VIP</b><br><small>Promociones y sorteos</small><div class="row"><button class="pri" data-a="vipOn">Activar</button><button data-a="vipNo">No</button></div></aside>
+<header><div class="wrap">
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#FF4D00"/><path d="M6 9h16v3a2 2 0 0 0 0 4v3H6v-3a2 2 0 0 0 0-4z" fill="#fff"/></svg>RifasGrau</div>
+  <div class="row hbtns"><button data-a="bell" aria-label="Notificaciones">🔔</button><button class="goldbtn" data-a="salon">Salón</button><button id="mine">Mis Tickets</button><button id="mode" aria-label="Panel Admin">🔒</button></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<div id="dock" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script>
+/* ===== CONFIGURACIÓN (edita aquí) ===== */
+const EMAIL={PUBLIC_KEY:'',SERVICE_ID:'',TEMPLATE_ID:''}; // La plantilla usa {{to_email}} {{to_name}} {{subject}} {{message}}
+const PAGOS={ // DATOS DE EJEMPLO
+ 'Pago Móvil':{Banco:'0000 Banco de ejemplo',Teléfono:'0400-0000000',Cédula:'V-00000000'},
+ 'Zelle':{Correo:'pagos@example.com'},'Binance Pay':{ID:'000000000',Correo:'pagos@example.com'}};
+const PIN='1234';
+
+/* ===== UTILIDADES ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const usd=n=>'$'+n.toLocaleString('es',{maximumFractionDigits:2});
+const both=n=>`${usd(n)} · Bs ${(n*db.rate).toLocaleString('es',{maximumFractionDigits:2})}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const U=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
+const IMGS={Moto:U('1767275090329-331c0ffb1005'),PS5:U('1622297845775-5ff3fef71d13'),iPhone:U('1739617357263-634f94806fbe'),MacBook:U('1607603289612-71ae134aa577')};
+const FALLBACK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#374151"/></svg>');
+const pic=(src,alt,cls='')=>`<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" onerror="this.onerror=null;this.src=FALLBACK">`;
+
+/* ===== DATOS: cambia loadData/saveData para migrar a Supabase o Firebase =====
+   Solo se guardan los números ocupados (dentro de cada orden), nunca los libres. */
+const KEY='rifasgrau_v2';
+function sample(id,title,img,price,total,date,count,desc){
+ const names=['Ana Pérez','Luis Gómez','Marta Ruiz','Carlos Díaz'],nums=[...Array(count)].map((_,i)=>(i*37+7)%total);
+ return{id,title,img,price,total,date,desc,winner:null,orders:names.map((n,i)=>({id:id+i,name:n,cedula:'V-1000000'+i,phone:'0400555010'+i,email:`cliente${i+1}@example.com`,ref:'REF-'+(4100+i),paid:i<3,nums:nums.filter((_,j)=>j%4==i)}))};
+}
+function migrate(d){d.ptsPer??=10;d.ptsCost??=100;d.discounts??=[[5,5],[10,10],[20,15]];d.holds=(d.holds||[]).filter(x=>x.until>Date.now());d.support||=[];d.raffles.forEach(r=>r.orders.forEach(o=>o.per??=d.ptsPer));return d}
+function loadData(){return migrate(rawData())}
+function rawData(){
+ try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d}catch(e){}
+ const big=sample('r10k','MacBook Pro',IMGS.MacBook,1,10000,'2027-02-28',240,'Portátil para estudiar, trabajar y crear.');
+ let old;try{old=JSON.parse(localStorage.getItem('rifasgrau_v1'))}catch(e){}
+ if(old)return{rate:500,mine:old.mine||[],raffles:[...old.raffles,big]};
+ return{rate:500,mine:[],raffles:[sample('r1','Moto deportiva 150 cc',IMGS.Moto,5,100,'2027-01-24',68,'Moto cero kilómetros con papeles al día.'),big]};
+}
+function saveData(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('No se pudo guardar en este navegador.');return false}}
+let db=loadData();
+
+/* ===== ESTADO ===== */
+let admin=false,auth=false,tab='raf',cur=db.raffles[0]?.id,sel=new Set(),filter='all',page=0,img=IMGS.Moto,loading=false,skTimer,cat='all',tq='';
+const raffle=()=>db.raffles.find(r=>r.id==cur)||db.raffles[0];
+const byId=id=>db.raffles.find(r=>r.id==id);
+const pad=(n,r)=>String(n).padStart(String(r.total-1).length,'0');
+const taken=r=>new Map([...db.holds.filter(x=>x.rid==r.id&&x.sid!=SID&&x.until>Date.now()).flatMap(x=>x.nums.map(n=>[n,{paid:false}])),...r.orders.flatMap(o=>o.nums.map(n=>[n,o]))]);
+const today=()=>new Date().toLocaleDateString('sv');
+const open=r=>!r.paused&&r.winner==null&&r.date>=today();
+const fdate=d=>new Date(d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+
+/* ===== INTERFAZ COMÚN ===== */
+let toastTimer;
+function toast(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3000)}
+const dlg=$('#dlg');
+function modal(h){dlg.innerHTML=h+'<div class="row" style="margin-top:12px"><button data-a="close">Cerrar</button></div>';if(!dlg.open)dlg.showModal()}
+function ask(text,yes){modal(`<p>${text}</p><button class="pri" id="yes" style="margin-top:12px">Sí, continuar</button>`);$('#yes').onclick=()=>{dlg.close();yes()}}
+async function busy(b,fn){if(b.disabled)return;b.disabled=true;b.classList.add('load');try{await wait(500);await fn()}finally{b.disabled=false;b.classList.remove('load')}}
+
+/* ===== CORREOS (EmailJS o simulación) ===== */
+const emailReady=()=>window.emailjs&&EMAIL.PUBLIC_KEY&&EMAIL.SERVICE_ID&&EMAIL.TEMPLATE_ID;
+let queue=Promise.resolve(); // EmailJS limita la frecuencia: se envía de uno en uno
+function sendMail(o,subject,message){
+ const p={to_email:o.email,to_name:o.name,subject,message};
+ if(!o.email)return Promise.resolve();
+ if(!emailReady()){outbox.unshift([o,subject,message]);toast(`Correo simulado (no enviado): ${subject}`);return Promise.resolve()}
+ return queue=queue.then(async()=>{try{await emailjs.send(EMAIL.SERVICE_ID,EMAIL.TEMPLATE_ID,p,{publicKey:EMAIL.PUBLIC_KEY});toast('Correo enviado a '+o.email)}catch(e){console.error(e);toast('Falló el correo a '+o.email)}await wait(1100)});
+}
+const confirmMail=(r,o)=>sendMail(...confirmData(r,o));
+const outbox=[]; // correos simulados de esta visita
+function showMail(o,subject,message){
+ modal(`<p><span class="pill wait">Vista previa: no se envió ningún correo</span></p><div class="card pad" style="margin-top:12px;overflow-wrap:anywhere"><small>Para: ${esc(o.name)} (${esc(o.email||'sin correo')})</small><h3 style="margin:8px 0">${esc(subject)}</h3><p>Hola, ${esc(o.name)}.</p><p style="margin-top:8px">${esc(message)}</p><p style="margin-top:14px"><b>RifasGrau</b></p></div>`);
+}
+const DEMO={name:'Ana (ejemplo)',email:'ana@example.com'};
+const DEMOS={
+ conf:['Confirmación','Pago aprobado','Rifa: Moto deportiva 150 cc. Números: 07, 23. Estado: Pagado. Referencia: REF-0000.'],
+ win:['Ganador','¡Ganaste en RifasGrau!','Felicidades. El número 07 ganó: Moto deportiva 150 cc. Responde este correo o escríbenos por WhatsApp con tu cédula para reclamar el premio.'],
+ thx:['Agradecimiento','Resultado del sorteo','Gracias por participar. El número ganador fue 07. Te invitamos al próximo sorteo.']
+};
+const mailPanel=()=>`<section class="card pad picker" style="margin-top:14px"><h2>Correos</h2><p>Toca un botón para ver el ejemplo.</p><div class="row" style="margin-top:10px">${Object.entries(DEMOS).map(([k,d])=>`<button data-a="mailDemo" data-v="${k}">✉ ${d[0]}</button>`).join('')}</div>${outbox.map((m,i)=>`<div class="order row"><span style="flex:1">${esc(m[1])}, para ${esc(m[0].name)}</span><button data-a="mailView" data-v="${i}">Ver correo</button></div>`).join('')}</section>`;
+function resultMails(r){
+ const owner=taken(r).get(r.winner),num=pad(r.winner,r),seen=new Set();
+ const win=owner?.paid?owner:null;
+ const list=win?[win,...r.orders]:r.orders;
+ return Promise.all(list.filter(o=>o.email&&!seen.has(o.email.toLowerCase())&&seen.add(o.email.toLowerCase())).map(o=>o===win
+  ?sendMail(o,'¡Ganaste en RifasGrau!',`Felicidades, ${o.name}. El número ${num} ganó: ${r.title}. Responde este correo o escríbenos por WhatsApp con tu cédula para reclamar el premio.`)
+  :sendMail(o,'Resultado del sorteo',`Gracias por participar en ${r.title}. El número ganador fue ${num}${owner?'':' y no fue vendido (sorteo desierto)'}. Te invitamos al próximo sorteo.`)));
+}
+
+/* ===== VISTA PÚBLICA ===== */
+function render(){$('#mode').textContent=admin?'Salir':'🔒';vipCard();admin?renderAdmin():renderPublic();dock()}
+function skeleton(){loading=true;clearTimeout(skTimer);skTimer=setTimeout(()=>{loading=false;if(!admin)render()},600);render()}
+function countdown(){
+ const c=$('.count');if(!c)return;
+ const s=Math.max(0,Math.floor((new Date(c.dataset.d+'T23:59:59')-Date.now())/1000));
+ c.innerHTML=[[s/86400,'días'],[s/3600%24,'horas'],[s/60%60,'min'],[s%60,'seg']].map(([v,l])=>`<div><b>${String(Math.floor(v)).padStart(2,'0')}</b>${l}</div>`).join('');
+}
+setInterval(countdown,1000);
+function winnerBanner(r){
+ if(r.winner==null)return'';
+ const o=taken(r).get(r.winner),n=pad(r.winner,r);
+ return`<section class="card pad banner"><h2>${!o?'Boleto no vendido / Sorteo desierto':o.paid?'🎉 ¡Tenemos ganador oficial!':'Número ganador en verificación'}</h2><p>Número <b>${n}</b>${o?.paid?', de '+esc(o.name.split(' ')[0]):''}</p></section>`;
+}
+/* ===== TEMAS: 12 paletas x 9 tramas = 108 ===== */
+const L='claro',D='oscuro';
+/* nombre, fondo, sólido, texto, acento, texto sobre acento, tono, extra */
+const P={
+ fintech:['Fintech Blanco','#FAFAFA','#FFFFFF','#111827','#FF4D00','#111111',L,''],
+ vip:['Noche VIP Dorado','#0B0F19','#141A29','#FAFAF9','#F59E0B','#111111',D,'lujo'],
+ cyber:['Cyber Neon','#0B1120','#111B31','#E6F6FF','#10B981','#04130D',D,'neon'],
+ crema:['Editorial Crema','#F5F2EB','#FFFFFF','#1C1917','#065F46','#FFFFFF',L,''],
+ aurora:['Aurora Pastel','#F5F3FF','#FFFFFF','#1E1B3A','#7C3AED','#FFFFFF',L,''],
+ esmeralda:['Esmeralda Ejecutivo','#06231C','#0C342A','#ECFDF5','#34D399','#052E1C',D,'lujo'],
+ carmesi:['Carmesí Lujo','#1C070C','#2E0D15','#FFF1F2','#FB7185','#29060D',D,'lujo'],
+ obsidiana:['Obsidiana Minimal','#0A0A0A','#171717','#F5F5F5','#E5E5E5','#111111',D,''],
+ oceano:['Océano Profundo','#04182B','#0A2640','#E0F2FE','#38BDF8','#04182B',D,'neon'],
+ sunset:['Sunset Coral','#FFF4EF','#FFFFFF','#431407','#C2410C','#FFFFFF',L,''],
+ lavanda:['Lavanda Cristal','#F3EEFC','#FFFFFF','#2E1065','#6D28D9','#FFFFFF',L,''],
+ grafito:['Grafito Industrial','#1F2326','#2C3135','#F1F5F9','#FACC15','#1F2326',D,'']
+};
+const lin=(a,c)=>`linear-gradient(${a}deg,transparent 46%,${c} 47% 53%,transparent 54%)`;
+const STYLES=[
+ ['Liso Limpio',c=>['none','auto']],
+ ['Puntos Geométricos',c=>[`radial-gradient(${c} 1.3px,transparent 1.6px)`,'22px 22px']],
+ ['Cuadrícula Tech',c=>[`linear-gradient(${c} 1px,transparent 1px),linear-gradient(90deg,${c} 1px,transparent 1px)`,'32px 32px']],
+ ['Malla Radial',c=>[`radial-gradient(circle at 15% 20%,${c},transparent 40%),radial-gradient(circle at 85% 75%,${c},transparent 45%)`,'100% 100%']],
+ ['Líneas Diagonales',c=>[`repeating-linear-gradient(45deg,${c} 0 1px,transparent 1px 14px)`,'auto']],
+ ['Topográfico Sutil',c=>[`repeating-radial-gradient(circle at 20% 30%,transparent 0 28px,${c} 29px 30px)`,'100% 100%']],
+ ['Cristal Esmerilado',c=>[`linear-gradient(135deg,${c},transparent 30%,${c} 55%,transparent 80%)`,'100% 100%']],
+ ['Destello Central',c=>[`radial-gradient(circle at 50% 35%,${c},transparent 55%)`,'100% 100%']],
+ ['Trama Hexagonal',c=>[`${lin(0,c)},${lin(60,c)},${lin(120,c)}`,'28px 48px']]
+];
+const TKEY='rifasgrau_tema';
+let cfg={theme:'fintech',style:1,pattern:true,fx:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(TKEY)))}catch(e){}
+try{if(!localStorage.getItem('rg_v3')){cfg.theme='vip';cfg.style=3;localStorage.setItem('rg_v3','1')}}catch(e){cfg.theme='vip'}
+if(!P[cfg.theme])cfg.theme='fintech';if(!STYLES[cfg.style])cfg.style=1;
+const still=matchMedia('(prefers-reduced-motion:reduce)'),fxOn=()=>cfg.fx&&!still.matches;
+function look(k,i){const p=P[k],soft=i>2&&i!=4&&i!=8;return STYLES[i][1](p[4]+(soft?'30':'26'))}
+function paint(){
+ const p=P[cfg.theme],s=document.documentElement.style,dark=p[6]==D,glass=dark||cfg.style==6;
+ const vars={'bg-main':p[1],solid:p[2],'bg-card':glass?p[2]+'B8':p[2],'text-main':p[3],accent:p[4],'on-accent':p[5],mut:dark?'#A8B0BD':'#5F6673',ln:dark?'#FFFFFF24':'#0000001A',soft:dark?'#FFFFFF14':'#0000000C',glass:p[2]+'CC'};
+ for(const k in vars)s.setProperty('--'+k,vars[k]);
+ s.colorScheme=dark?'dark':'light';
+ const [bg,size]=cfg.pattern?look(cfg.theme,cfg.style):['none','auto'];
+ s.setProperty('--bg-pattern',bg);s.setProperty('--pat-size',size);s.setProperty('--orbs','none');
+ document.body.classList.toggle('glassy',glass);
+ if(!fxOn())reset();motionButton();
+}
+function saveCfg(){try{localStorage.setItem(TKEY,JSON.stringify(cfg));return true}catch(e){return false}}
+function gallery(){
+ const list=Object.entries(P).flatMap(([k,p])=>STYLES.map((s,i)=>({k,p,i,name:`${p[0]} · ${s[0]}`})))
+  .filter(x=>(cat=='all'||x.p[6]==cat||x.p[7]==cat)&&x.name.toLowerCase().includes(tq.toLowerCase()));
+ $('#gal').innerHTML=list.map(({k,p,i,name})=>{const [bg,size]=look(k,i);return`<button class="${cfg.theme==k&&cfg.style==i?'sel':''}" data-a="theme" data-v="${k}|${i}"><span class="mini" style='background-color:${p[1]};background-image:${bg};background-size:${size}'><i style="background:${p[2]};--a:${p[4]}"></i></span>${name}</button>`}).join('')||'<p>Ningún tema con ese nombre.</p>';
+}
+
+/* ===== PANEL ADMIN ===== */
+function renderAdmin(){
+ const opts=db.raffles.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('');
+ let body='';
+ if(tab=='raf')body=`<section class="card pad"><h2>Tasa del dólar</h2><label for="rate">Bs por 1 USD (el valor inicial es de ejemplo)</label><div class="row"><input id="rate" type="number" min="0" step="0.01" value="${db.rate}" style="flex:1;width:auto"><button data-a="rate">Guardar tasa</button></div>
+ <h2 style="margin-top:22px">Crear rifa</h2><label for="t">Título</label><input id="t" maxlength="70"><label for="ds">Descripción del premio</label><input id="ds" maxlength="160">
+ <label>Foto</label><div class="row samples">${Object.entries(IMGS).map(([k,v])=>`<button class="${img==v?'on':''}" data-a="img" data-v="${k}" aria-label="${k}">${pic(v,k)}</button>`).join('')}</div><label for="u">O URL de una foto real</label><input id="u" type="url" placeholder="https://"><label for="f">Subir foto desde mi galería</label><input id="f" type="file" accept="image/*"><img id="prev" class="preview" alt="Vista previa de la foto" hidden>
+ <label for="n">Cantidad de números</label><input id="n" type="number" min="2" step="1" value="100"><p class="row" style="margin-top:6px">${[100,1000,10000].map(n=>`<button data-a="qty" data-v="${n}">${n.toLocaleString('es')}</button>`).join('')}</p>
+ <label for="p">Precio (USD)</label><input id="p" type="number" min="0.01" step="0.01"><label for="d">Fecha del sorteo</label><input id="d" type="date" min="${today()}"><label for="hr">Hora</label><input id="hr" type="time" value="20:00"><p class="err" id="e"></p><button class="pri" data-a="create" style="width:100%">Publicar rifa</button></section>
+ <section class="card pad picker"><h2>Mis rifas</h2>${db.raffles.map(r=>`<div class="order row">${pic(r.img,'','thumb')}<div style="flex:1;min-width:150px"><b>${esc(r.title)}</b><br>${taken(r).size}/${r.total.toLocaleString('es')} ocupados</div><button data-a="edit" data-v="${r.id}">Editar</button><button data-a="pause" data-v="${r.id}">${r.paused?'Reanudar':'Pausar'}</button><button data-a="flyer" data-v="${r.id}">Flyer</button><button data-a="del" data-v="${r.id}">Eliminar</button></div>`).join('')}</section>`;
+ if(tab=='pay')body=payView();
+ if(tab=='win')body=`<section class="card pad"><h2>Ganador oficial</h2><label for="wr">Rifa</label><select id="wr">${opts}</select><label for="wn">Número ganador</label><input id="wn" inputmode="numeric"><p class="err" id="e"></p><button class="pri" data-a="winner">Publicar ganador y enviar correos</button>
+ ${db.raffles.filter(r=>r.winner!=null).map(r=>{const o=taken(r).get(r.winner);return`<div class="order"><b>${esc(r.title)}: ${pad(r.winner,r)}</b><br>${o?`${esc(o.name)} · ${esc(o.cedula)} · ${esc(o.phone)} · ${esc(o.email)} · Ref: ${esc(o.ref)}${o.paid?'':'<br><b>Pago sin aprobar: verifícalo antes de entregar el premio.</b>'}`:'Boleto no vendido / Sorteo desierto'}<div class="row" style="margin-top:8px"><button data-a="mail" data-v="${r.id}">Enviar resultados de nuevo</button></div></div>`}).join('')}</section>`;
+ if(tab=='raf')body=settingsView()+body;
+ if(tab=='fame')body=fameView();
+ if(tab=='tema')body=`<section class="card pad"><h2>Galería de 108 temas</h2><div class="row tools">${[['all','Todos (108)'],['claro','Claros'],['oscuro','Oscuros'],['neon','Neón/Gaming'],['lujo','Lujo/VIP']].map(([k,l])=>`<button class="${cat==k?'on':''}" data-a="cat" data-v="${k}">${l}</button>`).join('')}</div><input id="ts" aria-label="Buscar tema" placeholder="Buscar tema por nombre" value="${esc(tq)}" style="margin-top:10px">
+ <label class="check"><input type="checkbox" id="cp" ${cfg.pattern?'checked':''}>Trama decorativa</label><label class="check"><input type="checkbox" id="cf" ${cfg.fx?'checked':''}>Efectos interactivos (luz táctil y giroscopio)</label><button class="pri" data-a="apply" style="width:100%;margin-top:12px">Aplicar y guardar tema</button><div class="themes" id="gal"></div></section>`;
+ $('#app').innerHTML=`<nav class="tabs">${[['raf','Rifas y tasa'],['pay','Pagos'],['win','Ganador'],['fame','Top y Salón'],['tema','Temas']].map(([k,l])=>`<button class="${tab==k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>${body}${tab=='pay'||tab=='win'?mailPanel():''}`;
+ if(tab=='fame')$('#st').onchange=e=>{db.showTop=e.target.checked;saveData()};
+ if(tab=='raf')$('#f').onchange=e=>compress(e.target.files[0]);
+ if(tab=='pay')$('#rs').onchange=e=>restore(e.target.files[0]);
+ if(tab=='tema'){gallery();$('#ts').oninput=e=>{tq=e.target.value;gallery()};for(const [id,k] of [['#cp','pattern'],['#cf','fx']])$(id).onchange=e=>{cfg[k]=e.target.checked;paint();saveCfg()}}
+}
+
+/* ===== ACCIONES ===== */
+const find=v=>{const [a,b,n]=v.split('|'),r=byId(a);return{r,o:r?.orders.find(x=>x.id==b),n}};
+function choose(n){sel.add(n);page=Math.floor(n/100);render()}
+const act={
+ close:()=>dlg.close(),
+ tab:v=>{tab=v;render()},
+ pick:v=>{cur=v;sel.clear();page=0;scrollTo(0,0);skeleton()},
+ filter:v=>{filter=v;render()},
+ page:v=>{page=+v;render()},
+ num:(v,b)=>{const n=+v;sel.has(n)?sel.delete(n):sel.add(n);b.classList.toggle('sel');b.setAttribute('aria-pressed',sel.has(n));dock()},
+ direct:()=>{const r=raffle(),v=$('#q').value.trim(),n=+v;if(!/^\d+$/.test(v)||n>=r.total)return toast('Escribe un número de esta rifa.');if(taken(r).has(n))return toast('Ese número ya está ocupado.');choose(n);act.reserve()},
+ random:(v,b)=>busy(b,()=>{
+  const r=raffle(),t=taken(r),free=r.total-t.size-sel.size,k=Math.min(+v,free);if(k<=0)return toast('No quedan números libres.');
+  let pool;if(r.total<=20000)pool=[...Array(r.total).keys()].filter(n=>!t.has(n)&&!sel.has(n));
+  const got=[];while(got.length<k){const n=pool?pool.splice(Math.random()*pool.length|0,1)[0]:Math.floor(Math.random()*r.total);if(!t.has(n)&&!sel.has(n)){sel.add(n);got.push(n)}}
+  choose(got[0]);toast('Elegidos: '+got.map(n=>pad(n,r)).join(', '));
+ }),
+ reserve:()=>{const r=raffle();modal(`<h2>Apartar ${sel.size} boleto(s)</h2><p style="max-height:66px;overflow:auto">Números: ${[...sel].map(n=>pad(n,r)).join(', ')}</p><p><b>${both(sel.size*r.price)}</b></p>${Object.entries(PAGOS).map(([k,v])=>`<div class="order"><b>${k}</b><br>${esc(v)}<br><button data-a="copy" data-v="${k}">Copiar</button></div>`).join('')}
+  ${[['name','Nombre completo','text'],['cedula','Cédula / ID','text'],['phone','Teléfono (WhatsApp)','tel'],['email','Correo electrónico','email'],['ref','Número de referencia','text']].map(([i,l,t])=>`<label for="${i}">${l}</label><input id="${i}" type="${t}">`).join('')}<p class="err" id="e"></p><button class="pri" data-a="confirm">Confirmar apartado</button>`)},
+ copy:async(v,b)=>{try{await navigator.clipboard.writeText(PAGOS[v]);b.textContent='¡Copiado!'}catch(e){b.textContent='Selecciona y copia el texto'}},
+ confirm:(v,b)=>busy(b,async()=>{
+  const d={};for(const k of['name','cedula','phone','email','ref'])d[k]=$('#'+k).value.trim();
+  if(!d.name||d.cedula.replace(/\D/g,'').length<6||d.phone.replace(/\D/g,'').length<10||!/^\S+@\S+\.\S+$/.test(d.email)||!d.ref)return $('#e').textContent='Completa todos los campos: cédula, teléfono con código y un correo válido.';
+  db=loadData();const r=byId(cur),nums=[...sel];
+  if(!r||!open(r)||nums.some(n=>taken(r).has(n))){dlg.close();render();return toast('Algún número ya no está disponible.')}
+  const o={id:uid(),...d,nums,paid:false};r.orders.push(o);db.mine.push(o.id);if(!saveData())return r.orders.pop();
+  sel.clear();render();modal('<h2>Boletos reservados</h2><p>Quedan en revisión hasta que se apruebe tu pago.</p>');confirmMail(r,o);
+ }),
+ ok:(v,b)=>busy(b,async()=>{const {r,o}=find(v);o.paid=true;saveData();await confirmMail(r,o);render()}),
+ free:v=>{const {r,o,n}=find(v);ask(n===undefined?'¿Liberar todos los boletos de este participante?':`¿Liberar el número ${pad(+n,r)}?`,()=>{o.nums=n===undefined?[]:o.nums.filter(x=>x!=+n);if(!o.nums.length)r.orders=r.orders.filter(x=>x!==o);saveData();render()})},
+ del:v=>ask('¿Eliminar esta rifa y sus boletos? No se puede deshacer.',()=>{db.raffles=db.raffles.filter(r=>r.id!=v);sel.clear();saveData();render()}),
+ rate:()=>{const v=+$('#rate').value;if(!(v>0))return toast('La tasa debe ser mayor que 0.');db.rate=v;if(saveData())toast('Tasa actualizada')},
+ qty:v=>{$('#n').value=v},
+ img:v=>{img=IMGS[v];$$('.samples button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))},
+ create:()=>{
+  const title=$('#t').value.trim(),price=+$('#p').value,date=$('#d').value,total=+$('#n').value,url=$('#u').value.trim();
+  if(!title||!(price>0)||!Number.isSafeInteger(total)||total<2||!date||date<today())return $('#e').textContent='Completa título, precio, cantidad entera (mínimo 2) y una fecha de hoy en adelante.';
+  const r={id:uid(),title,price,date,time:$('#hr').value||'20:00',total,desc:$('#ds').value.trim(),img:/^https?:\/\//.test(url)?url:img,winner:null,orders:[]};
+  db.raffles.unshift(r);if(!saveData())return db.raffles.shift();cur=r.id;sel.clear();page=0;admin=false;skeleton();scrollTo(0,0);
+ },
+ winner:(v,b)=>{const r=byId($('#wr').value),s=$('#wn').value.trim();if(!r||!/^\d+$/.test(s)||+s>=r.total)return $('#e').textContent='Escribe un número válido de la rifa elegida.';
+  ask(`Vas a publicar el ${pad(+s,r)} como ganador de ${esc(r.title)} y avisar a los participantes.`,async()=>{r.winner=+s;saveData();render();celebrate(r);await resultMails(r)})},
+ mail:(v,b)=>busy(b,()=>resultMails(byId(v))),
+ theme:v=>{const [k,i]=v.split('|');cfg.theme=k;cfg.style=+i;paint();saveCfg();gallery()},
+ cat:v=>{cat=v;render()},
+ apply:()=>{const ok=saveCfg();admin=false;render();scrollTo(0,0);toast(ok?'Tema actualizado correctamente':'No se pudo guardar el tema')},
+ verify,
+ mailDemo:v=>showMail(DEMO,DEMOS[v][1],DEMOS[v][2]),
+ mailView:v=>showMail(...outbox[v]),
+ mailOrder:v=>{const {r,o}=find(v);showMail(...confirmData(r,o))}
+};
+function celebrate(r){const o=taken(r).get(r.winner);modal(`<h2>${o?(o.paid?'🎉 ¡Ganador oficial!':'Ganador en verificación'):'Sorteo desierto'}</h2><p>${esc(r.title)}: número <b>${pad(r.winner,r)}</b>${o?.paid?', de '+esc(o.name.split(' ')[0]):o?'':' (boleto no vendido)'}</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.v,b)});
+$('#mine').onclick=()=>{
+ const own=db.raffles.flatMap(r=>r.orders.filter(o=>db.mine.includes(o.id)).map(o=>`<div class="order">${esc(r.title)}: <b>${o.nums.map(n=>pad(n,r)).join(', ')}</b><br>${o.paid?'Pagado':'En revisión'}</div>`)).join('');
+ modal(`<h2>Mis Puntos / Verifica tu Boleto</h2><label for="vq">Cédula o correo</label><input id="vq"><button class="pri" data-a="verify" style="margin-top:10px">Consultar</button><div id="vr">${own}</div>`);
+};
+$('#mode').onclick=()=>{
+ if(admin){admin=false;return skeleton()}
+ if(auth){admin=true;return render()}
+ modal('<h2>Panel Admin</h2><label for="pin">PIN de prueba: 1234</label><input id="pin" type="password" inputmode="numeric" maxlength="4"><p class="err" id="e"></p><button class="pri" id="go">Entrar</button>');
+ const go=()=>{if($('#pin').value!==PIN)return $('#e').textContent='PIN incorrecto.';auth=admin=true;dlg.close();render()};
+ $('#go').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+};
+addEventListener('storage',e=>{if(e.key===KEY){db=loadData();render()}});
+
+/* ===== VISTA PÚBLICA COMERCIAL ===== */
+let pmode='packs',qty=5,liveI=0;
+const bs=n=>'Bs '+(n*db.rate).toLocaleString('es',{maximumFractionDigits:2});
+const short=n=>{const [a,b]=String(n).trim().split(/\s+/);return a+(b?' '+b[0]+'.':'')};
+const soldOut=r=>!open(r)||taken(r).size>=r.total;
+const paidOrders=()=>db.raffles.flatMap(r=>r.orders.filter(o=>o.paid).map(o=>({r,o})));
+const person=o=>o.cedula?.replace(/\D/g,'')||o.email||o.name;
+function ranking(all){
+ const m={};paidOrders().forEach(({o})=>{const k=person(o);(m[k]||={k,name:o.name,n:0}).n+=o.nums.length});
+ return Object.values(m).filter(x=>all||!(db.hidden||[]).includes(x.k)).sort((a,b)=>b.n-a.n);
+}
+function live(){
+ const el=$('#live'),r=raffle();if(!el||!r)return;
+ const list=r.orders.filter(o=>o.paid&&!(db.hidden||[]).includes(person(o)));
+ el.hidden=!list.length;if(!list.length)return;
+ const o=list[liveI++%list.length];el.textContent=`● EN VIVO • ${short(o.name)} compró ${o.nums.length} boletos`;
+}
+setInterval(live,4000);
+function renderPublic(){
+ const r=raffle();
+ if(!r){$('#app').innerHTML='<p style="padding:24px 0">Todavía no hay rifas. Crea la primera en el panel Admin.</p>';return}
+ cur=r.id;const t=taken(r),frac=t.size/r.total,pct=(frac*100).toLocaleString('es',{maximumFractionDigits:2}),pages=Math.ceil(r.total/100);
+ sel.forEach(n=>{if(t.has(n))sel.delete(n)});page=Math.min(Math.max(page,0),pages-1);
+ const off=open(r)&&t.size<r.total?'':'disabled',liked=(db.likes||{})[r.id];
+ const nums=[...Array(Math.min(100,r.total-page*100))].map((_,i)=>page*100+i).filter(n=>filter=='all'||!t.has(n));
+ const range=p=>`${pad(p*100,r)}-${pad(Math.min(p*100+99,r.total-1),r)}`;
+ const packs=`<div class="packs">${[1,2,5,10,20,50].map(k=>`<button data-a="pack" data-v="${k}" class="${qty==k?'sel':''}" ${off}>${k==5?'<em>POPULAR</em>':''}<b>${k}</b>${k>1?'boletos':'boleto'}<small>${bs(total(r,k))}<br>${usd(total(r,k))}${disc(k)?` (-${disc(k)}%)`:''}</small></button>`).join('')}</div>
+  <div class="stepper"><button data-a="step" data-v="-1" aria-label="Quitar un boleto" ${off}>−</button><b>${qty}</b><button data-a="step" data-v="1" aria-label="Sumar un boleto" ${off}>+</button></div>
+  <button class="cta" data-a="join" ${off}>PARTICIPAR • ${bs(total(r,qty))}</button><p style="text-align:center;margin-top:8px">${usd(total(r,qty))}. Sumarás +${qty*db.ptsPer} GrauPoints. Tus números se asignan al azar.</p>`;
+ const manual=`<p class="row">Al azar: ${[1,3,5,10].map(k=>`<button data-a="random" data-v="${k}" ${off}>${k}</button>`).join('')}</p>
+  <div class="row tools"><input id="q" inputmode="numeric" aria-label="Número favorito" placeholder="Buscar mi número favorito"><button class="pri" data-a="direct" ${off}>Apartar</button></div>
+  <div class="row tools"><button data-a="page" data-v="${page-1}" aria-label="Bloque anterior" ${page?'':'disabled'}>‹</button>${pages<=1000?`<select id="pg" aria-label="Rango" style="flex:1;width:auto">${[...Array(pages)].map((_,p)=>`<option value="${p}" ${p==page?'selected':''}>${range(p)}</option>`).join('')}</select>`:`<input id="pg" type="number" aria-label="Bloque" min="1" max="${pages}" value="${page+1}" style="flex:1;width:auto">`}<button data-a="page" data-v="${page+1}" aria-label="Bloque siguiente" ${page<pages-1?'':'disabled'}>›</button></div>
+  <div class="row tools"><button data-a="filter" data-v="all" class="${filter=='all'?'on':''}">Todos</button><button data-a="filter" data-v="free" class="${filter=='free'?'on':''}">Disponibles</button><small>Ámbar: reservado. Gris: pagado.</small></div>
+  <div class="grid ${frac>.85?'few':''}">${nums.map(n=>{const o=t.get(n);return`<button data-a="num" data-v="${n}" class="${o?(o.paid?'sold':'res'):sel.has(n)?'sel':''}" aria-pressed="${sel.has(n)}" ${o||!open(r)?'disabled':''}>${pad(n,r)}</button>`}).join('')}</div>`;
+ const top=db.showTop===false?[]:ranking().slice(0,5);
+ $('#app').innerHTML=`${winnerBanner(r)}${r.paused?'<p class="card pad banner">Ventas en pausa antes del sorteo.</p>':''}<div class="duo">
+ <section class="card poster"><div class="photo">${pic(r.img,'Premio: '+r.title)}<span id="live" hidden></span></div><div class="pad">
+  <small>#RG-2026-${esc(r.id.slice(-4).toUpperCase())}</small><h1>${esc(r.title)}</h1><p>${esc(r.desc)}</p><p>Sorteo: <b>${fdate(r.date)}, ${esc(r.time||'20:00')}</b></p>
+  <div class="price">${bs(r.price)}</div><p>${usd(r.price)} por boleto</p><div class="count" data-d="${r.date}"></div>
+  <div class="row split"><b>${pct}% VENDIDO</b>${frac>.85&&frac<1?'<span class="pill wait">¡Últimos tickets!</span>':''}<span>Restan ${(r.total-t.size).toLocaleString('es')}</span></div><div class="bar"><i style="width:${frac*100}%"></i></div><small>Incluye boletos reservados en revisión.</small>
+  <div class="row" style="margin-top:12px"><button data-a="like" aria-pressed="${!!liked}">${liked?'❤️':'🤍'} ${liked?1:0} Me gusta</button><button data-a="share">Compartir</button></div></div></section>
+ <section class="card pad buy"><h2>${off?'Esta rifa está agotada o cerrada':'Participa ahora'}</h2>
+  <div class="tabs"><button data-a="pmode" data-v="packs" class="${pmode=='packs'?'on':''}">Paquetes rápidos</button><button data-a="pmode" data-v="manual" class="${pmode=='manual'?'on':''}">Elegir números</button></div>
+  ${loading?'<div class="grid">'+'<i class="sk"></i>'.repeat(20)+'</div>':pmode=='packs'?packs:manual}</section></div>
+ <section class="ribbon" aria-label="Métodos de pago aceptados">${Object.keys(PAGOS).map(k=>`<span>${k}</span>`).join('')}</section>
+ ${top.length?`<section class="card pad"><h2>Top compradores</h2><p>Según boletos pagados.</p>${top.map((x,i)=>`<div class="rank ${i?'':'gold'}"><b>#${i+1}</b><span>${i?'':'👑 Líder actual: '}${esc(short(x.name))}</span><b>${x.n} tickets</b></div>`).join('')}</section>`:''}
+ <h2 style="margin:22px 0 10px">Últimas rifas</h2><div class="rail">${db.raffles.map(x=>`<button data-a="pick" data-v="${x.id}">${pic(x.img,'')}${soldOut(x)?'<em>AGOTADA</em>':''}<b>${esc(x.title)}</b><small>${fdate(x.date)}</small></button>`).join('')}</div>${faq()}`;
+ const pg=$('#pg');if(pg)pg.onchange=()=>{page=pg.tagName=='SELECT'?+pg.value:(Math.floor(+pg.value)||1)-1;render()};
+ countdown();live();
+}
+
+/* ===== SALÓN, AVISOS, TÉRMINOS Y ADMIN DE FAMA ===== */
+function winners(){
+ return[...db.raffles.filter(r=>r.winner!=null).flatMap(r=>{const o=taken(r).get(r.winner);return o?.paid?[{name:short(o.name),prize:r.title,date:r.date,num:pad(r.winner,r)}]:[]}),...(db.fame||[])];
+}
+function fameView(){
+ return`<section class="card pad"><h2>Top compradores</h2><label class="check"><input type="checkbox" id="st" ${db.showTop===false?'':'checked'}>Mostrar el ranking al público</label>
+ ${ranking(true).map(x=>`<div class="order row"><span style="flex:1">${esc(x.name)}: ${x.n} tickets</span><button data-a="hide" data-v="${esc(x.k)}">${(db.hidden||[]).includes(x.k)?'Mostrar':'Ocultar'}</button></div>`).join('')||'<p>Aún no hay pagos aprobados.</p>'}</section>
+ <section class="card pad picker" style="margin-top:14px"><h2>Salón de la Fama</h2><p>Los ganadores publicados aparecen solos. Aquí puedes registrar sorteos anteriores.</p>
+ <label for="fn">Nombre del ganador</label><input id="fn"><label for="fp">Premio</label><input id="fp"><label for="fd">Fecha</label><input id="fd" type="date" max="${today()}"><p class="err" id="e"></p><button class="pri" data-a="addFame">Agregar ganador</button>
+ ${(db.fame||[]).map((w,i)=>`<div class="order row"><span style="flex:1">${esc(w.name)}: ${esc(w.prize)}</span><button data-a="delFame" data-v="${i}">Quitar</button></div>`).join('')}</section>`;
+}
+function compress(file){
+ if(!file)return;const i=new Image(),url=URL.createObjectURL(file);
+ i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(url);$('#prev').src=img;$('#prev').hidden=false;$('#u').value='';$$('.samples button').forEach(b=>b.classList.remove('on'))};
+ i.onerror=()=>toast('No se pudo leer esa imagen. Prueba con JPG o PNG.');i.src=url;
+}
+function terms(){
+ let ok;try{ok=sessionStorage.getItem('rg_terms')}catch(e){}if(ok)return;
+ const d=$('#terms');d.innerHTML=`<h2>Términos y Condiciones</h2>${[['Registro obligatorio','Para participar debes dar nombre, cédula, teléfono y correo. Tu nombre e inicial pueden mostrarse en la página.'],['Comprobante de pago','El boleto queda en revisión hasta que se verifique la referencia.'],['Edad mínima +18','Solo pueden participar mayores de edad.'],['Representante internacional','Si estás fuera del país, puedes designar a una persona para reclamar el premio.']].map(([a,b])=>`<div class="card rule"><b>${a}</b><br>${b}</div>`).join('')}<label class="check"><input type="checkbox" id="acc">He leído y acepto los Términos y Condiciones</label><button class="cta" id="go2" disabled>Aceptar y Continuar</button>`;
+ d.oncancel=e=>e.preventDefault();d.showModal();
+ $('#acc').onchange=e=>$('#go2').disabled=!e.target.checked;
+ $('#go2').onclick=()=>{try{sessionStorage.setItem('rg_terms','1')}catch(e){}d.close()};
+}
+function vipCard(){let v;try{v=localStorage.getItem('rg_vip')}catch(e){}$('#vip').hidden=admin||!!v}
+function vipSet(v){try{localStorage.setItem('rg_vip',v)}catch(e){}$('#vip').hidden=true}
+Object.assign(act,{
+ pmode:v=>{pmode=v;sel.clear();render()},
+ pack:v=>{qty=+v;render()},
+ step:v=>{const r=raffle();qty=Math.max(1,Math.min(qty+ +v,500,r.total-taken(r).size));render()},
+ join:(v,b)=>busy(b,()=>{sel.clear();const r=raffle(),t=taken(r),free=r.total-t.size;if(qty>free)return toast(`Solo quedan ${free} boletos.`);
+  let pool;if(r.total<=20000)pool=[...Array(r.total).keys()].filter(n=>!t.has(n));
+  while(sel.size<qty){const n=pool?pool.splice(Math.random()*pool.length|0,1)[0]:Math.floor(Math.random()*r.total);if(!t.has(n))sel.add(n)}
+  act.reserve()}),
+ like:()=>{(db.likes||={})[cur]=!db.likes[cur];saveData();render()},
+ share:async()=>{const data={title:'RifasGrau',text:'Participa en: '+raffle().title,url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);toast('Enlace copiado')}}catch(e){if(e.name!='AbortError')toast('No se pudo compartir desde aquí.')}},
+ salon:()=>modal(`<h2>🏆 Salón de la Fama</h2>${winners().map(w=>`<div class="order"><b>${esc(w.name)}</b><br>${esc(w.prize)}${w.num?', número '+w.num:''}<br><small>${w.date?fdate(w.date):''}</small></div>`).join('')||'<p>Aún no hay ganadores oficiales.</p>'}`),
+ bell:()=>modal(`<h2>Avisos</h2>${db.raffles.filter(r=>!soldOut(r)).map(r=>`<div class="order">Rifa activa: <b>${esc(r.title)}</b>, sortea el ${fdate(r.date)}</div>`).join('')}<button class="pri" data-a="vipOn">Activar Alertas VIP</button>`),
+ vipOn:async()=>{let p='default';try{p=await Notification.requestPermission()}catch(e){}vipSet('1');toast(p=='granted'?'Alertas permitidas en este navegador':'No se activaron las notificaciones del navegador')},
+ vipNo:()=>vipSet('0'),
+ hide:v=>{db.hidden||=[];db.hidden=db.hidden.includes(v)?db.hidden.filter(x=>x!=v):[...db.hidden,v];saveData();render()},
+ addFame:()=>{const w={name:$('#fn').value.trim(),prize:$('#fp').value.trim(),date:$('#fd').value};if(!w.name||!w.prize)return $('#e').textContent='Escribe el nombre y el premio.';(db.fame||=[]).push(w);saveData();render()},
+ delFame:v=>ask('¿Quitar este ganador del Salón?',()=>{db.fame.splice(+v,1);saveData();render()})
+});
+
+/* ===== GRAUPOINTS, CHECKOUT, SOPORTE Y REPORTES ===== */
+const WHATSAPP='580000000000'; // EJEMPLO: pon tu número con código de país
+const SID=uid(),REF=new URLSearchParams(location.search).get('ref')||'';
+const digits=s=>String(s||'').replace(/\D/g,''),mail=s=>String(s||'').trim().toLowerCase();
+const allOrders=()=>db.raffles.flatMap(r=>r.orders.map(o=>({r,o})));
+const disc=k=>db.discounts.reduce((a,[min,pc])=>k>=min?Math.max(a,pc):a,0);
+const total=(r,k)=>Math.round(k*r.price*(100-disc(k)))/100;
+const earned=o=>(o.nums.length-(o.free||0))*o.per;
+function balance(match){return allOrders().filter(x=>match(x.o)).reduce((a,{o})=>a+(o.paid?earned(o):0)-(o.free||0)*(o.cost||0),0)}
+const owner=(c,e)=>o=>digits(o.cedula)==digits(c)&&mail(o.email)==mail(e);
+function confirmData(r,o,to=o){
+ const extra=o.paid?` Ganaste ${earned(o)} GrauPoints. Saldo: ${balance(owner(o.cedula,o.email))}. Tu enlace de referido: ${location.href.split(/[?#]/)[0]}?ref=${o.id}`:'';
+ return[to,o.paid?'Pago aprobado':'Reserva recibida',`${to===o?'':o.name+' te regaló estos boletos. '}Rifa: ${r.title}. Números: ${o.nums.map(n=>pad(n,r)).join(', ')}. Estado: ${o.paid?'Pagado':'En revisión'}.${to===o?extra:''}`];
+}
+function dock(){
+ const d=$('#dock'),r=raffle();d.hidden=admin||!sel.size||!r||pmode!='manual';if(d.hidden)return;
+ const t=total(r,sel.size);
+ d.innerHTML=`<div><b>${usd(t)}</b> · ${bs(t)}<small>${sel.size} boleto(s)${disc(sel.size)?`, ${disc(sel.size)}% menos`:''}. Sumarás +${sel.size*db.ptsPer} GrauPoints</small></div><button class="pri" data-a="reserve">Continuar al Pago</button>`;
+}
+function verify(){
+ const q=$('#vq').value.trim(),isMail=q.includes('@');
+ const match=o=>isMail?mail(o.email)==mail(q):digits(q).length>5&&digits(o.cedula)==digits(q);
+ const mine=allOrders().filter(x=>match(x.o));
+ if(!mine.length)return $('#vr').innerHTML='<p>Sin resultados. Revisa la cédula o el correo.</p>';
+ const pts=balance(match),left=pts%db.ptsCost;
+ $('#vr').innerHTML=`<div class="order"><b>${pts} GrauPoints</b><br>${pts>=db.ptsCost?`Puedes canjear ${Math.floor(pts/db.ptsCost)} boleto(s) al pagar.`:`Te faltan ${db.ptsCost-left} para un boleto gratis.`}<div class="bar"><i style="width:${left/db.ptsCost*100}%"></i></div></div>${mine.map(({r,o})=>`<div class="order">${esc(r.title)}: <b>${o.nums.map(n=>pad(n,r)).join(', ')}</b><br>${o.paid?(o.nums.includes(r.winner)?'<b class="paid">¡GANADOR OFICIAL!</b>':'<span class="paid">Pagado</span>'):'En revisión'}</div>`).join('')}`;
+}
+function shrink(file,max,q){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,max/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};i.onerror=no;i.src=u})}
+
+/* Bloqueo de 15 minutos mientras se paga */
+let holdTimer,proof='';
+function release(){clearInterval(holdTimer);const d=loadData();d.holds=d.holds.filter(h=>h.sid!=SID);db=d;saveData()}
+function freeCount(){const r=raffle();if(!$('#use')?.checked)return 0;return Math.max(0,Math.min(sel.size,Math.floor(balance(owner($('#cedula').value,$('#email').value))/db.ptsCost)))}
+function summary(){
+ const r=raffle(),f=freeCount(),k=sel.size-f,t=total(r,k);
+ $('#sum').innerHTML=`<b>${usd(t)} · ${bs(t)}</b><br><small>${f?f+' gratis con puntos. ':''}${disc(k)?disc(k)+'% de descuento. ':''}¡Con esta compra sumarás +${k*db.ptsPer} GrauPoints!</small>`;
+}
+function payInfo(){const m=$('#method').value;$('#pay').innerHTML=Object.entries(PAGOS[m]).map(([k,v])=>`<div class="order row"><span style="flex:1">${k}: <b>${esc(v)}</b></span><button data-a="copy" data-v="${esc(v)}">Copiar</button></div>`).join('')}
+Object.assign(act,{
+ reserve:()=>{
+  const r=raffle();db=loadData();const r2=byId(r.id);
+  if(!sel.size||!r2||!open(r2)||[...sel].some(n=>taken(r2).has(n))){render();return toast('Esos números ya no están disponibles.')}
+  release();db.holds.push({sid:SID,rid:r.id,nums:[...sel],until:Date.now()+9e5});saveData();proof='';
+  modal(`<h2>Pagar ${sel.size} boleto(s)</h2><p>Bloqueados por <b id="clock">15:00</b></p><p style="max-height:66px;overflow:auto">${[...sel].map(n=>pad(n,r)).join(', ')}</p>
+  ${[['name','Nombre completo','text'],['cedula','Cédula','text'],['phone','WhatsApp','tel'],['email','Correo electrónico','email']].map(([i,l,t])=>`<label for="${i}">${l}</label><input id="${i}" type="${t}">`).join('')}
+  <label class="check"><input type="checkbox" id="use">Canjear GrauPoints (${db.ptsCost} = 1 boleto)</label><p id="sum" class="order"></p>
+  <label for="method">Método de pago</label><select id="method">${Object.keys(PAGOS).map(m=>`<option>${m}</option>`).join('')}</select><div id="pay"></div>
+  <label for="ref">Número de referencia</label><input id="ref"><label for="file">Comprobante</label><input id="file" type="file" accept="image/*">
+  <label class="check"><input type="checkbox" id="gift">¿Es un regalo?</label><div id="gbox" hidden><label for="gn">Nombre de quien lo recibe</label><input id="gn"><label for="ge">Su correo</label><input id="ge" type="email"></div>
+  <p class="err" id="e"></p><button class="pri" data-a="confirm">Confirmar apartado</button>`);
+  payInfo();summary();
+  $('#method').onchange=payInfo;['#use','#cedula','#email'].forEach(s=>$(s).onchange=summary);
+  $('#gift').onchange=e=>$('#gbox').hidden=!e.target.checked;
+  $('#file').onchange=async e=>{try{proof=await shrink(e.target.files[0],700,.6)}catch(x){proof='';toast('No se pudo leer esa imagen.')}};
+  const until=Date.now()+9e5;
+  holdTimer=setInterval(()=>{const s=Math.max(0,Math.round((until-Date.now())/1000)),c=$('#clock');if(c)c.textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s){dlg.close();toast('Se venció el bloqueo. Elige de nuevo.');sel.clear();render()}},1000);
+  dlg.onclose=()=>{release();dlg.onclose=null;render()};
+ },
+ copy:async(v,b)=>{try{await navigator.clipboard.writeText(v);b.textContent='¡Copiado!'}catch(e){toast('Mantén presionado el texto para copiarlo.')}},
+ confirm:(v,b)=>busy(b,async()=>{
+  const d={};for(const k of['name','cedula','phone','email','ref'])d[k]=$('#'+k).value.trim();
+  const free=freeCount(),pay=sel.size-free,gift=$('#gift').checked?{name:$('#gn').value.trim(),email:$('#ge').value.trim()}:null,ok=s=>/^\S+@\S+\.\S+$/.test(s);
+  if(!d.name||digits(d.cedula).length<6||digits(d.phone).length<10||!ok(d.email))return $('#e').textContent='Completa nombre, cédula, WhatsApp con código y un correo válido.';
+  if(pay&&(!d.ref||!proof))return $('#e').textContent='Falta la referencia o el comprobante.';
+  if(gift&&(!gift.name||!ok(gift.email)))return $('#e').textContent='Completa el nombre y correo del destinatario.';
+  db=loadData();const r=byId(cur),nums=[...sel],norm=s=>mail(s).replace(/\W/g,'');
+  if(pay&&allOrders().some(x=>norm(x.o.ref)==norm(d.ref)))return $('#e').textContent='Esa referencia ya fue registrada.';
+  if(!r||!open(r)||nums.some(n=>taken(r).has(n)))return $('#e').textContent='Algún número ya no está disponible.';
+  const o={id:uid(),...d,ref:pay?d.ref:'CANJE-'+uid(),nums,paid:false,free,cost:db.ptsCost,per:db.ptsPer,amount:total(r,pay),rate:db.rate,method:pay?$('#method').value:'GrauPoints',proof,gift,referredBy:REF};
+  r.orders.push(o);db.mine.push(o.id);if(!saveData())return r.orders.pop();
+  release();sel.clear();render();
+  const hit=nums.filter(n=>r.blessed?.[n]);
+  modal(hit.length?`<h2>✨ ¡Número bendecido!</h2>${hit.map(n=>`<p><b>${pad(n,r)}</b>: ${esc(r.blessed[n])}</p>`).join('')}<p>El premio se entrega cuando se apruebe tu pago.</p>`:'<h2>Boletos reservados</h2><p>Quedan en revisión hasta que se apruebe tu pago.</p>');
+  confirmMail(r,o);
+ }),
+ ok:(v,b)=>busy(b,async()=>{const {r,o}=find(v);o.paid=true;saveData();await confirmMail(r,o);if(o.gift)await sendMail(...confirmData(r,o,o.gift));render()}),
+ proof:v=>{const {o}=find(v);modal(`<img class="preview" style="max-height:none" src="${esc(o.proof)}" alt="Comprobante">`)},
+ help:()=>modal(`<h2>Soporte</h2><p class="row"><button data-a="tickets">Verificar tickets</button><button data-a="report">Reportar un pago</button></p><p style="margin-top:12px"><a class="cta wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hola, tengo una consulta sobre la rifa: '+(raffle()?.title||''))}">Abrir WhatsApp</a></p>`),
+ tickets:()=>$('#mine').onclick(),
+ report:()=>modal('<h2>Reportar un pago</h2><label for="sc">Cédula</label><input id="sc"><label for="sr">Referencia</label><input id="sr"><label for="sm">¿Qué pasó?</label><input id="sm" maxlength="200"><p class="err" id="e"></p><button class="pri" data-a="sendReport">Enviar</button>'),
+ sendReport:()=>{const t={cedula:$('#sc').value.trim(),ref:$('#sr').value.trim(),msg:$('#sm').value.trim(),date:today()};if(!t.cedula||!t.msg)return $('#e').textContent='Escribe tu cédula y el problema.';db.support.push(t);if(saveData())modal('<p>Reporte guardado.</p>')},
+ solve:v=>{db.support.splice(+v,1);saveData();render()},
+ settings:()=>{const per=+$('#pp').value,cost=+$('#pc').value;if(!(per>=0&&cost>0))return toast('Revisa los puntos.');db.ptsPer=per;db.ptsCost=cost;db.discounts=$('#ds2').value.split(',').map(x=>x.split(':').map(Number)).filter(([a,b])=>a>0&&b>0&&b<100);saveData();render();toast('Ajustes guardados')},
+ pause:v=>{const r=byId(v);r.paused=!r.paused;saveData();render()},
+ edit:v=>{const r=byId(v);let photo=r.img;modal(`<h2>Editar rifa</h2>${[['et','Título',r.title,'text'],['ed','Descripción',r.desc,'text'],['ep','Precio USD',r.price,'number'],['ef','Fecha',r.date,'date'],['eh','Hora',r.time||'20:00','time'],['eb','Números bendecidos (7:Gorra, 33:$20)',Object.entries(r.blessed||{}).map(x=>x.join(':')).join(', '),'text']].map(([i,l,val,t])=>`<label for="${i}">${l}</label><input id="${i}" type="${t}" value="${esc(val||'')}">`).join('')}<label for="ei">Cambiar foto</label><input id="ei" type="file" accept="image/*"><p class="err" id="e"></p><button class="pri" id="es">Guardar</button>`);
+  $('#ei').onchange=async e=>{try{photo=await shrink(e.target.files[0],900,.75)}catch(x){toast('No se pudo leer esa imagen.')}};
+  $('#es').onclick=()=>{const t=$('#et').value.trim(),p=+$('#ep').value;if(!t||!(p>0)||!$('#ef').value)return $('#e').textContent='Revisa título, precio y fecha.';
+   const blessed={};$('#eb').value.split(',').forEach(x=>{const [n,...p]=x.split(':');if(/^\s*\d+\s*$/.test(n)&&+n<r.total&&p.length)blessed[+n]=p.join(':').trim()});
+   Object.assign(r,{title:t,desc:$('#ed').value.trim(),price:p,date:$('#ef').value,time:$('#eh').value,blessed,img:photo});saveData();dlg.close();render()}},
+ csv:()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return`"${s.replace(/"/g,'""')}"`};
+  exportFile('rifasgrau.csv',[['Rifa','Nombre','Cédula','Correo','Números','Método','USD','Referencia','Estado'],...allOrders().map(({r,o})=>[r.title,o.name,o.cedula,o.email,o.nums.map(n=>pad(n,r)).join(' '),o.method,o.amount??o.nums.length*r.price,o.ref,o.paid?'Pagado':'En revisión'])].map(x=>x.map(cell).join(',')).join('\n'))},
+ backup:()=>exportFile('rifasgrau-respaldo.json',JSON.stringify(db)),
+ flyer:v=>{const r=byId(v),c=document.createElement('canvas'),x=c.getContext('2d'),pc=taken(r).size/r.total;c.width=1080;c.height=1920;
+  x.fillStyle='#0B0F19';x.fillRect(0,0,1080,1920);x.textAlign='center';
+  const txt=(s,y,size,col)=>{x.fillStyle=col;x.font=`800 ${size}px sans-serif`;x.fillText(s,540,y,980)};
+  txt('RIFASGRAU',260,90,'#F59E0B');txt(r.title,620,76,'#fff');txt(Math.floor(pc*100)+'% VENDIDO',950,120,'#10B981');
+  x.fillStyle='#ffffff22';x.fillRect(100,1030,880,44);x.fillStyle='#10B981';x.fillRect(100,1030,880*pc,44);
+  txt(`Boleto: ${usd(r.price)}`,1300,70,'#fff');txt('Sorteo: '+fdate(r.date),1440,56,'#fff');txt('¡Aparta el tuyo!',1680,80,'#F59E0B');
+  const u=c.toDataURL('image/png');modal(`<img class="preview" style="max-height:60vh;object-fit:contain" src="${u}" alt="Flyer"><p>Mantén presionada la imagen o <a href="${u}" download="flyer.png">descárgala</a>.</p>`)}
+});
+function exportFile(name,text){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();
+ modal(`<p>Si no se descargó ${name}, copia el texto.</p><textarea rows="8" style="width:100%" readonly>${esc(text)}</textarea>`);
+}
+async function restore(file){
+ try{const d=JSON.parse(await file.text());if(!Array.isArray(d.raffles)||!d.raffles.every(r=>r.id&&Array.isArray(r.orders)&&r.total>1))throw 0;
+  ask('Se reemplazarán todos los datos actuales por el respaldo.',()=>{db=migrate(d);saveData();render()})}catch(e){toast('Ese archivo no es un respaldo válido.')}
+}
+function faq(){return`<section class="card pad" style="margin-top:14px"><h2>Centro de Ayuda</h2>${[['¿Con qué lotería se sortea?','(Ejemplo) Indica aquí la lotería oficial que usarás.'],['¿A qué hora es el sorteo?','La fecha y hora aparecen en cada rifa.'],['¿Cuánto tarda la aprobación?','(Ejemplo) Hasta 24 horas después de reportar el pago.'],['¿Cómo se entrega el premio?','(Ejemplo) Contactamos al ganador y verificamos su cédula.']].map(([q,a])=>`<details class="order"><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')}</section>`}
+function payView(){
+ const sums={};allOrders().filter(x=>x.o.paid).forEach(({r,o})=>{const m=o.method||'Sin registrar';sums[m]=(sums[m]||0)+(o.amount??o.nums.length*r.price)*(m.includes('Móvil')?o.rate||db.rate:1)});
+ return`<section class="card pad"><h2>Dashboard financiero</h2>${Object.entries(sums).map(([m,v])=>`<div class="order row"><span style="flex:1">${m}</span><b>${m.includes('Móvil')?'Bs':m.startsWith('Binance')?'USDT':'$'} ${v.toLocaleString('es',{maximumFractionDigits:2})}</b></div>`).join('')}
+ ${db.raffles.map(r=>`<div class="order">${esc(r.title)}: ${(taken(r).size/r.total*100).toFixed(1)}% ocupado</div>`).join('')}<div class="row"><button data-a="csv">Exportar CSV</button><button data-a="backup">Respaldo .json</button></div><label for="rs">Restaurar respaldo</label><input id="rs" type="file" accept=".json"></section>
+ <section class="card pad" style="margin-top:14px"><h2>Control de pagos</h2>${allOrders().map(({r,o})=>`<div class="order"><b>${esc(o.name)}</b> <span class="pill ${o.paid?'':'wait'}">${o.paid?'Pagado':'En revisión'}</span><br>${esc(o.cedula)} · ${esc(o.phone)} · ${esc(o.email)}<br>${esc(r.title)} · ${esc(o.method||'Sin registrar')} · ${both(o.amount??o.nums.length*r.price)} · Ref: ${esc(o.ref)}${o.gift?'<br>Regalo para '+esc(o.gift.name):''}${o.nums.filter(n=>r.blessed?.[n]).map(n=>`<br>✨ Bendecido ${pad(n,r)}: ${esc(r.blessed[n])}`).join('')}
+ <div class="row" style="margin:8px 0">${o.nums.map(n=>`<button class="chip" data-a="free" data-v="${r.id}|${o.id}|${n}">${pad(n,r)} ✕</button>`).join('')}</div><div class="row">${o.paid?'':`<button class="pri" data-a="ok" data-v="${r.id}|${o.id}">Aprobar Pago</button>`}${o.proof?`<button data-a="proof" data-v="${r.id}|${o.id}">Comprobante</button>`:''}<button data-a="mailOrder" data-v="${r.id}|${o.id}">✉ Ver correo</button><button data-a="free" data-v="${r.id}|${o.id}">Liberar</button></div></div>`).join('')||'<p>Todavía no hay reservas.</p>'}</section>
+ <section class="card pad" style="margin-top:14px"><h2>Reportes de soporte</h2>${db.support.map((t,i)=>`<div class="order">${esc(t.cedula)} · Ref: ${esc(t.ref)}<br>${esc(t.msg)}<br><button data-a="solve" data-v="${i}">Resuelto</button></div>`).join('')||'<p>Sin reportes.</p>'}</section>`;
+}
+const settingsView=()=>`<section class="card pad" style="margin-bottom:14px"><h2>GrauPoints y descuentos</h2><label for="pp">Puntos por boleto</label><input id="pp" type="number" min="0" value="${db.ptsPer}"><label for="pc">Puntos para 1 boleto gratis</label><input id="pc" type="number" min="1" value="${db.ptsCost}"><label for="ds2">Descuentos (cantidad:porcentaje)</label><input id="ds2" value="${db.discounts.map(x=>x.join(':')).join(', ')}"><p style="margin-top:10px"><button data-a="settings">Guardar ajustes</button></p></section>`;
+
+/* Luz táctil, brillo de bordes y parallax: un solo requestAnimationFrame que se detiene al quedar quieto */
+let px=innerWidth/2,py=innerHeight/3,hx=px,hy=py,tx=0,ty=0,ox=0,oy=0,raf=0,lit=false,fade;
+const kick=()=>{if(!raf&&fxOn())raf=requestAnimationFrame(frame)};
+function frame(){
+ raf=0;hx+=(px-hx)*.18;hy+=(py-hy)*.18;ox+=(tx-ox)*.1;oy+=(ty-oy)*.1;
+ $('#halo').style.transform=`translate3d(${hx+ox}px,${hy+oy}px,0)`;
+ $('#pat').style.transform=`translate3d(${ox*.6}px,${oy*.6}px,0)`;
+ $('#orbs').style.transform=`translate3d(${ox*1.6}px,${oy*1.6}px,0)`;
+ if(lit){
+  const cards=[...document.querySelectorAll('.card')],rects=cards.map(c=>c.getBoundingClientRect());
+  cards.forEach((c,i)=>{const b=rects[i],near=Math.hypot(Math.max(b.left-hx,0,hx-b.right),Math.max(b.top-hy,0,hy-b.bottom))<160;
+   c.style.setProperty('--glow',near?1:0);if(near){c.style.setProperty('--mx',hx-b.left+'px');c.style.setProperty('--my',hy-b.top+'px')}});
+ }
+ if(Math.abs(px-hx)+Math.abs(py-hy)+Math.abs(tx-ox)+Math.abs(ty-oy)>.5)kick();
+}
+function dim(){lit=false;$('#halo').style.opacity=0;document.querySelectorAll('.card').forEach(c=>c.style.setProperty('--glow',0))}
+function reset(){cancelAnimationFrame(raf);raf=0;tx=ty=ox=oy=0;dim();['#pat','#orbs'].forEach(s=>$(s).style.transform='')}
+function point(x,y){if(!fxOn())return;clearTimeout(fade);px=x;py=y;if(!lit){hx=x;hy=y;lit=true}$('#halo').style.opacity=1;kick()}
+addEventListener('mousemove',e=>point(e.clientX,e.clientY),{passive:true});
+['touchstart','touchmove'].forEach(n=>addEventListener(n,e=>point(e.touches[0].clientX,e.touches[0].clientY),{passive:true}));
+addEventListener('touchend',()=>fade=setTimeout(dim,700),{passive:true});
+document.documentElement.addEventListener('mouseleave',dim);
+const clamp=v=>Math.max(-1,Math.min(1,v));
+function tilt(e){if(!fxOn()||e.gamma==null)return;tx=clamp(e.gamma/30)*26;ty=clamp((e.beta-45)/30)*26;kick()}
+const needsAsk=typeof window.DeviceOrientationEvent?.requestPermission=='function';
+let granted=false;
+function motionButton(){$('#motion').hidden=!needsAsk||granted||!fxOn()}
+if(!needsAsk)addEventListener('deviceorientation',tilt);
+$('#motion').onclick=async()=>{
+ try{if(await DeviceOrientationEvent.requestPermission()!=='granted')return toast('No se concedió acceso al sensor.');
+  granted=true;addEventListener('deviceorientation',tilt);motionButton();toast('Movimiento 3D activado')}
+ catch(e){toast('Este navegador no permite usar el sensor aquí.')}
+};
+paint();
+skeleton();
+terms();
+</script>
+</body>
+</html>
